@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Código bonito 💖 + mini juego 🎮</title>
+  <style>
+    :root {
+      --bg: #0f1020;
+      --card: #1a1c36;
+      --text: #f4f7ff;
+      --accent: #ff6ea9;
+      --accent-2: #7be0ff;
+      --ok: #9bffb0;
+      --danger: #ff8f8f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 20% 20%, #22254d 0, var(--bg) 40%), var(--bg);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .wrap { width: min(920px, 100%); display: grid; gap: 18px; }
+    .card {
+      background: color-mix(in hsl, var(--card), black 8%);
+      border: 1px solid #3a3d70;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 14px 30px rgba(0,0,0,.35);
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(1.5rem, 3vw, 2rem); }
+    .sub { opacity: .9; margin-top: 0; }
+    .grid { display: grid; gap: 16px; }
+    @media (min-width: 860px) { .grid { grid-template-columns: 1fr 1fr; } }
+    input, button {
+      width: 100%; border: 1px solid #50548e; border-radius: 12px;
+      padding: 10px 12px; font-size: 1rem; color: var(--text);
+      background: #20234b;
+    }
+    button { cursor: pointer; font-weight: 700; transition: .2s ease; }
+    button:hover { transform: translateY(-1px); border-color: var(--accent-2); }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-row > * { flex: 1; min-width: 140px; }
+    .output {
+      margin-top: 12px;
+      background: #11142f;
+      border: 1px dashed #4d5399;
+      border-radius: 14px;
+      padding: 14px;
+      min-height: 80px;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+    .badge { display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: .85rem; }
+    .ok { background: #1d3b25; color: var(--ok); }
+    .bad { background: #4c2323; color: var(--danger); }
+    .hidden { display: none; }
+    .emoji { font-size: 2rem; }
+    .small { font-size: .92rem; opacity: .9; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <h1>💖 Código bonito + 🎮 reto para compartir</h1>
+      <p class="sub">Haz una dedicatoria para esa persona especial o crea un mini reto y envía el link a tu amigo.</p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Modo bonito</h2>
+        <p class="small">Escribe su nombre y genera un mensajito cute ✨</p>
+        <label>Nombre</label>
+        <input id="nameInput" placeholder="Ej: Sofi" />
+        <div class="btn-row" style="margin-top:10px">
+          <button id="romanticBtn">Generar mensaje</button>
+          <button id="copyMsgBtn">Copiar</button>
+        </div>
+        <div id="romanticOut" class="output">Tu mensaje saldrá aquí...</div>
+      </article>
+
+      <article class="card">
+        <h2>Mini juego por link</h2>
+        <p class="small">Crea un reto de adivinar emoji. Tu amigo abre el link y juega.</p>
+
+        <div id="creator">
+          <label>Pregunta (sin decir el emoji):</label>
+          <input id="questionInput" placeholder="Animal rey de la selva" />
+          <label style="margin-top:8px;display:block">Respuesta (emoji):</label>
+          <input id="answerInput" placeholder="🦁" maxlength="2" />
+          <button id="makeLinkBtn" style="margin-top:10px">Crear link de reto</button>
+          <div id="linkOut" class="output">Aquí aparecerá el link para compartir.</div>
+        </div>
+
+        <div id="challenge" class="hidden">
+          <p id="challengeQ"></p>
+          <div class="emoji">🤔</div>
+          <input id="guessInput" placeholder="Tu respuesta (emoji)" maxlength="2" />
+          <div class="btn-row" style="margin-top:10px">
+            <button id="checkBtn">Comprobar</button>
+            <button id="newChallengeBtn">Crear tu propio reto</button>
+          </div>
+          <div id="result" class="output"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const sweetLines = [
+      "Desde que te vi, mi algoritmo favorito eres tú.",
+      "Si fueras una variable, serías mi const: no te cambiaría por nada.",
+      "Contigo todo compila más bonito.",
+      "No sé de destinos, pero sí de casualidades lindas... como tú.",
+      "Me gustas más que el botón de 'run' cuando todo funciona a la primera."
+    ];
+
+    const nameInput = document.getElementById('nameInput');
+    const romanticOut = document.getElementById('romanticOut');
+
+    document.getElementById('romanticBtn').addEventListener('click', () => {
+      const name = nameInput.value.trim() || 'tú';
+      const line = sweetLines[Math.floor(Math.random() * sweetLines.length)];
+      romanticOut.textContent = `Para ${name}:\n\n${line}\n\n— Con cariño 💌`;
+    });
+
+    document.getElementById('copyMsgBtn').addEventListener('click', async () => {
+      const text = romanticOut.textContent.trim();
+      if (!text || text === 'Tu mensaje saldrá aquí...') return;
+      await navigator.clipboard.writeText(text);
+      romanticOut.textContent += '\n\n✅ Copiado al portapapeles';
+    });
+
+    const qInput = document.getElementById('questionInput');
+    const aInput = document.getElementById('answerInput');
+    const linkOut = document.getElementById('linkOut');
+    const creator = document.getElementById('creator');
+    const challenge = document.getElementById('challenge');
+    const challengeQ = document.getElementById('challengeQ');
+    const guessInput = document.getElementById('guessInput');
+    const result = document.getElementById('result');
+
+    function buildChallengeLink(question, answer) {
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ q: question, a: answer }))));
+      const url = new URL(window.location.href);
+      url.searchParams.set('reto', payload);
+      return url.toString();
+    }
+
+    function parseChallenge() {
+      const raw = new URLSearchParams(window.location.search).get('reto');
+      if (!raw) return null;
+      try {
+        const obj = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (!obj.q || !obj.a) return null;
+        return obj;
+      } catch {
+        return null;
+      }
+    }
+
+    document.getElementById('makeLinkBtn').addEventListener('click', async () => {
+      const q = qInput.value.trim();
+      const a = aInput.value.trim();
+      if (!q || !a) {
+        linkOut.innerHTML = '<span class="badge bad">Completa pregunta y emoji.</span>';
+        return;
+      }
+      const url = buildChallengeLink(q, a);
+      linkOut.textContent = url;
+      try { await navigator.clipboard.writeText(url); linkOut.textContent += '\n\n✅ Link copiado'; } catch {}
+    });
+
+    const current = parseChallenge();
+    if (current) {
+      creator.classList.add('hidden');
+      challenge.classList.remove('hidden');
+      challengeQ.textContent = `Reto: ${current.q}`;
+
+      document.getElementById('checkBtn').addEventListener('click', () => {
+        const guess = guessInput.value.trim();
+        if (!guess) {
+          result.innerHTML = '<span class="badge bad">Escribe un emoji.</span>';
+          return;
+        }
+        if (guess === current.a) {
+          result.innerHTML = `<span class="badge ok">¡Correcto! 🎉</span>\nEra ${current.a}`;
+        } else {
+          result.innerHTML = `<span class="badge bad">Casi 😅</span>\nPista: piensa en "${current.q}"`;
+        }
+      });
+    }
+
+    document.getElementById('newChallengeBtn').addEventListener('click', () => {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('reto');
+      window.location.href = url.toString();
+    });
+  </script>
+</body>
+</html>
